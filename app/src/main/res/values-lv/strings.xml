@@ -21,4 +21,7 @@
     <string name="settings">Iestatījumi</string>
     <string name="approximately_abbr">aptuveni</string>
     <string name="edit_locations">Labot atrašanās vietas</string>
+    <string name="international">Starptautisks</string>
+    <string name="product_high_speed_train">Ātrvilciens</string>
+    <string name="product_regional_train">Vietējais vilciens</string>
 </resources>
