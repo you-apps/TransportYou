@@ -45,4 +45,5 @@
     <string name="approximately_abbr">environ</string>
     <string name="check_in">Arrivée</string>
     <string name="check_out">Départ</string>
+    <string name="international">International</string>
 </resources>
