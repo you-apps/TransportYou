@@ -1,15 +1,11 @@
 package net.youapps.transport.screens
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ContextualFlowRow
 import androidx.compose.foundation.layout.ContextualFlowRowOverflow
 import androidx.compose.foundation.layout.ContextualFlowRowOverflowScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -53,24 +49,22 @@ import io.github.dellisd.spatialk.geojson.Position
 import io.github.dellisd.spatialk.geojson.dsl.featureCollection
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import net.youapps.transport.MapLibreUtils
-import net.youapps.transport.MapLibreUtils.geoPosition
 import net.youapps.transport.NavRoutes
 import net.youapps.transport.R
 import net.youapps.transport.components.directions.DepartureItem
 import net.youapps.transport.components.directions.TransportLineCard
+import net.youapps.transport.components.generic.EdgeToEdgeMaplibreMap
 import net.youapps.transport.components.generic.TooltipIconButton
 import net.youapps.transport.data.transport.model.Location
+import net.youapps.transport.geoPosition
 import net.youapps.transport.models.DeparturesModel
 import net.youapps.transport.models.DirectionsModel
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.rememberCameraState
 import org.maplibre.compose.expressions.dsl.image
 import org.maplibre.compose.layers.SymbolLayer
-import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.rememberGeoJsonSource
-import org.maplibre.compose.style.BaseStyle
 import org.maplibre.compose.util.ClickResult
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -213,9 +207,8 @@ fun DeparturesScreen(
                 )
             )
 
-            MaplibreMap(
+            EdgeToEdgeMaplibreMap(
                 modifier = Modifier.padding(pV),
-                baseStyle = BaseStyle.Uri(MapLibreUtils.getMapLibreStyleUrl(isSystemInDarkTheme())),
                 cameraState = cameraState
             ) {
                 val locationSource = rememberGeoJsonSource(

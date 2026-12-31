@@ -1,6 +1,5 @@
 package net.youapps.transport.screens
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,8 +38,6 @@ import io.github.dellisd.spatialk.geojson.LineString
 import io.github.dellisd.spatialk.geojson.Point
 import io.github.dellisd.spatialk.geojson.Position
 import io.github.dellisd.spatialk.geojson.dsl.featureCollection
-import net.youapps.transport.MapLibreUtils
-import net.youapps.transport.MapLibreUtils.geoPosition
 import net.youapps.transport.NavRoutes
 import net.youapps.transport.R
 import net.youapps.transport.TextUtils
@@ -49,10 +46,12 @@ import net.youapps.transport.components.directions.TripLegIndividual
 import net.youapps.transport.components.directions.TripLegLocation
 import net.youapps.transport.components.directions.TripLegPublic
 import net.youapps.transport.components.directions.TripSummary
+import net.youapps.transport.components.generic.EdgeToEdgeMaplibreMap
 import net.youapps.transport.components.generic.RefreshLoadingBox
 import net.youapps.transport.data.transport.model.Location
 import net.youapps.transport.data.transport.model.Trip
 import net.youapps.transport.data.transport.model.TripLeg
+import net.youapps.transport.geoPosition
 import net.youapps.transport.models.DirectionsModel
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.rememberCameraState
@@ -60,10 +59,8 @@ import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.expressions.dsl.image
 import org.maplibre.compose.layers.LineLayer
 import org.maplibre.compose.layers.SymbolLayer
-import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.rememberGeoJsonSource
-import org.maplibre.compose.style.BaseStyle
 import org.maplibre.compose.util.ClickResult
 
 
@@ -162,10 +159,9 @@ fun TripDetailsScreen(
             )
         )
 
-        MaplibreMap(
+        EdgeToEdgeMaplibreMap(
             modifier = Modifier.padding(pV),
-            baseStyle = BaseStyle.Uri(MapLibreUtils.getMapLibreStyleUrl(isSystemInDarkTheme())),
-            cameraState = cameraState
+            cameraState = cameraState,
         ) {
             val trainStations = remember {
                 trip.legs.flatMap { listOf(it.departure.location, it.arrival.location) }.distinct()
