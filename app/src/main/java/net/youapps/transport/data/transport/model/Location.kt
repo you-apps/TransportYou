@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 
 enum class LocationType {
     ANY,
+    DIRECTION,
     STATION,
     POI,
     ADDRESS,

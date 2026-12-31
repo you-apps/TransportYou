@@ -1,6 +1,7 @@
 package net.youapps.transport.data
 
 import de.schildbach.pte.NetworkId
+import de.schildbach.pte.provider.NetworkApiProvider
 import de.schildbach.pte.provider.NetworkProvider
 import de.schildbach.pte.provider.db.DbProvider
 import de.schildbach.pte.provider.efa.BayernProvider
@@ -81,7 +82,7 @@ class TransportNetwork(
     val name: String,
     val country: Country?,
     val continent: Continent?,
-    val factory: () -> NetworkProvider
+    val factory: () -> NetworkApiProvider
 )
 
 object TransportNetworks {
@@ -95,12 +96,24 @@ object TransportNetworks {
         ),
         TransportNetwork(
             id = NetworkId.DB,
+            name = "DB Fernverkehr",
+            country = Country.Germany,
+            continent = Continent.Europe,
+            factory = { DbProvider.Fernverkehr() }
+        ),
+        TransportNetwork(
+            id = NetworkId.DBINTERNATIONAL,
             name = "DB International",
             country = Country.Germany,
             continent = Continent.Europe,
-            factory = {
-                DbProvider.International()
-              }
+            factory = { DbProvider.International() }
+        ),
+        TransportNetwork(
+            id = NetworkId.DBREGIO,
+            name = "DB Regio",
+            country = Country.Germany,
+            continent = Continent.Europe,
+            factory = { DbProvider.Regio() }
         ),
         TransportNetwork(
             id = NetworkId.BVG,

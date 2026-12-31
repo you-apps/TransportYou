@@ -7,6 +7,7 @@ import de.schildbach.pte.dto.Position
 import de.schildbach.pte.dto.QueryTripsContext
 import de.schildbach.pte.dto.SuggestLocationsResult
 import de.schildbach.pte.dto.TripOptions
+import de.schildbach.pte.provider.NetworkApiProvider
 import de.schildbach.pte.provider.NetworkProvider
 import net.youapps.transport.data.transport.model.Departure
 import net.youapps.transport.data.transport.model.DeparturesResponse
@@ -25,9 +26,9 @@ import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 import java.util.Date
 
-class PTETransportProvider(private val network: NetworkProvider) : TransportProvider {
+class PTETransportProvider(private val network: NetworkApiProvider) : TransportProvider {
     override suspend fun queryStations(query: String, maxAmount: Int): List<Location> {
-        val response = network.suggestLocations(query, null, maxAmount)
+        val response = network.suggestLocations(query, setOf(LocationType.STATION), 10)
 
         if (response.status != SuggestLocationsResult.Status.OK) {
             Log.e("querying stations", "site down")
