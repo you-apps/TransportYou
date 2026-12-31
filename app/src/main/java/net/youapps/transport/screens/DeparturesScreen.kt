@@ -1,5 +1,6 @@
 package net.youapps.transport.screens
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ContextualFlowRow
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -33,12 +35,15 @@ import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -76,6 +81,7 @@ fun DeparturesScreen(
     location: Location
 ) {
     val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
     val isLocationSaved by departuresModel.isLocationSaved.collectAsStateWithLifecycle(false)
 
     LaunchedEffect(location) {
@@ -92,10 +98,15 @@ fun DeparturesScreen(
     val bottomSheetBehavior = rememberStandardBottomSheetState(
         initialValue = SheetValue.PartiallyExpanded
     )
+
+    var sheetPeekHeight by remember {
+        mutableStateOf(BottomSheetDefaults.SheetPeekHeight)
+    }
     BottomSheetScaffold(
         scaffoldState = rememberBottomSheetScaffoldState(
             bottomSheetState = bottomSheetBehavior
         ),
+        sheetPeekHeight = animateDpAsState(sheetPeekHeight).value,
         sheetContent = {
             Column {
                 val lines by departuresModel.linesFlow.collectAsStateWithLifecycle()
@@ -104,76 +115,88 @@ fun DeparturesScreen(
                 val departures by departuresModel.departuresFlow
                     .collectAsStateWithLifecycle()
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = location.name,
-                        style = MaterialTheme.typography.headlineMedium
-                    )
-
-                    TooltipIconButton(
-                        imageVector = if (isLocationSaved) Icons.Default.Star else Icons.Default.StarBorder,
-                        contentDescription = stringResource(R.string.save)
-                    ) {
-                        if (isLocationSaved) departuresModel.removeSavedLocation()
-                        else departuresModel.addSavedLocation()
+                // part that's visible when the sheet is half-expanded
+                Column(
+                    modifier = Modifier.onGloballyPositioned {
+                        // drag handle + content size + some extra spacing to make it look nice
+                        sheetPeekHeight =
+                            BottomSheetDefaults.SheetPeekHeight + with(density) { it.size.height.toDp() } + 4.dp
                     }
-                }
-
-                OutlinedCard {
-                    Column(
+                ) {
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                            .padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = stringResource(R.string.transport_lines),
-                            style = MaterialTheme.typography.titleMedium
+                            text = location.name,
+                            style = MaterialTheme.typography.headlineMedium
                         )
 
-                        Spacer(modifier = Modifier.height(4.dp))
+                        TooltipIconButton(
+                            imageVector = if (isLocationSaved) Icons.Default.Star else Icons.Default.StarBorder,
+                            contentDescription = stringResource(R.string.save)
+                        ) {
+                            if (isLocationSaved) departuresModel.removeSavedLocation()
+                            else departuresModel.addSavedLocation()
+                        }
+                    }
 
-                        var maxLines by remember { mutableStateOf(2) }
-                        val moreOrCollapseIndicator =
-                            @Composable { scope: ContextualFlowRowOverflowScope ->
-                                val areAllItemsVisible = lines.size - scope.shownItemCount == 0
-                                if (areAllItemsVisible) {
-                                    IconButton(
-                                        onClick = { maxLines = 2 }
-                                    ) {
-                                        Icon(imageVector = Icons.Default.KeyboardArrowUp, null)
-                                    }
-                                } else {
-                                    IconButton(
-                                        onClick = { maxLines += 2 }
-                                    ) {
-                                        Icon(imageVector = Icons.Default.KeyboardArrowDown, null)
+                    OutlinedCard {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.transport_lines),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+
+                            Spacer(modifier = Modifier.height(4.dp))
+
+                            var maxLines by remember { mutableStateOf(2) }
+                            val moreOrCollapseIndicator =
+                                @Composable { scope: ContextualFlowRowOverflowScope ->
+                                    val areAllItemsVisible = lines.size - scope.shownItemCount == 0
+                                    if (areAllItemsVisible) {
+                                        IconButton(
+                                            onClick = { maxLines = 2 }
+                                        ) {
+                                            Icon(imageVector = Icons.Default.KeyboardArrowUp, null)
+                                        }
+                                    } else {
+                                        IconButton(
+                                            onClick = { maxLines += 2 }
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.KeyboardArrowDown,
+                                                null
+                                            )
+                                        }
                                     }
                                 }
-                            }
-                        ContextualFlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                            maxLines = maxLines,
-                            overflow =
-                                ContextualFlowRowOverflow.expandOrCollapseIndicator(
-                                    minRowsToShowCollapse = 4,
-                                    expandIndicator = moreOrCollapseIndicator,
-                                    collapseIndicator = moreOrCollapseIndicator,
-                                ),
-                            itemCount = lines.size
-                        ) {
-                            val line = linesSorted[it]
-                            var showDetails by remember { mutableStateOf(false) }
+                            ContextualFlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                maxLines = maxLines,
+                                overflow =
+                                    ContextualFlowRowOverflow.expandOrCollapseIndicator(
+                                        minRowsToShowCollapse = 4,
+                                        expandIndicator = moreOrCollapseIndicator,
+                                        collapseIndicator = moreOrCollapseIndicator,
+                                    ),
+                                itemCount = lines.size
+                            ) {
+                                val line = linesSorted[it]
+                                var showDetails by remember { mutableStateOf(false) }
 
-                            TransportLineCard(line, detailed = showDetails) {
-                                showDetails = !showDetails
+                                TransportLineCard(line, detailed = showDetails) {
+                                    showDetails = !showDetails
+                                }
                             }
                         }
                     }
